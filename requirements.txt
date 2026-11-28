@@ -1,0 +1,17 @@
+# Bot de WhatsApp (app.py)
+# Instalar:  pip install -r requirements.txt
+
+neonize>=0.12.4        # conexion a WhatsApp (incluye set_group_announce para /full)
+pillow>=10             # stickers e imagenes
+segno>=1.6             # QR de vinculacion en la pagina web del bot
+# Filtro anti porno (/nsfw): NO hace falta poner nada aqui. El bot instala SOLO, la primera vez
+# que arranca y si hay >= 250 MB libres en el disco:
+#   onnxruntime + numpy (~130 MB)  y  el modelo de deteccion (12 MB, queda en la carpeta modelos/)
+# Ya no usa nudenet ni OpenCV (eso era lo que pesaba ~500 MB). Se dejan fuera de este archivo a
+# proposito: si el disco esta justo, un pip fallido aqui impediria que arranque el bot entero.
+# Si prefieres instalarlos tu:  pip install onnxruntime numpy
+yt-dlp[default]        # descargas (TikTok, YouTube...)
+deno                   # lo necesita yt-dlp para YouTube
+
+# Fuera de pip (programa del sistema, tiene que estar en el PATH):
+#   ffmpeg con soporte libwebp y libopus
