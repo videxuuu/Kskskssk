@@ -66,7 +66,8 @@ DATA_DIR        = os.environ.get("REC_DIR", os.path.join(os.path.dirname(os.path
 PUBLIC_URL      = os.environ.get("REC_PUBLIC_URL", "")           # ej. https://rec.videx.lol  (vacío = se deduce del Host)
 CONTROL_KEY     = os.environ.get("REC_KEY", "")                  # vacío = iniciar/detener abiertos a cualquiera
 SOURCE_TEMPLATE = os.environ.get("REC_SOURCE", "https://eu-servidor1.ultra1.my.id/latamplay/{cp}/index.m3u8")
-SECRET          = os.environ.get("REC_SECRET", "")               # ACCESS_SECRET de tu proxy (vacío = no firma)
+ACCESS_SECRET   = "CAMBIA_ESTO_POR_TU_SECRET_SEGURO"                                         # ← PEGA AQUÍ el ACCESS_SECRET real de tu servidor (o usa la variable REC_SECRET)
+SECRET          = os.environ.get("REC_SECRET", ACCESS_SECRET)    # vacío = no firma
 SIGN_TTL        = int(os.environ.get("REC_SIGN_TTL", "3600"))    # s de validez de cada firma
 RESOLVE_EVERY   = 1200                                           # s: se vuelve a pedir/firmar la playlist principal
 UA              = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36"
@@ -276,6 +277,8 @@ class Recorder:
                 wait = max(1.0, min(4.0, pl["target"] / 2.0))
             except Exception as e:
                 fails += 1; self.last_error = str(e)[:200]; wait = min(6.0, 1.0 + fails)
+                if "403" in self.last_error and not SECRET:
+                    self.last_error += " · el origen exige firma: falta ACCESS_SECRET / REC_SECRET"
                 if fails >= 3: media_url = None   # re-resolver (la URL/token puede haber vencido)
             now = time.time()
             if now - self.last_new > IDLE_STOP: self.finish_reason = "sin-señal"; break
@@ -527,6 +530,7 @@ def main():
     srv = ThreadingHTTPServer((HOST, PORT), Handler); srv.daemon_threads = True
     def bye(*_): threading.Thread(target=srv.shutdown, daemon=True).start()
     signal.signal(signal.SIGINT, bye); signal.signal(signal.SIGTERM, bye)
+    if not SECRET: log.warning("ACCESS_SECRET/REC_SECRET vacío: NO se firman las URLs del origen")
     log.info("VIDEX REC en %s:%d · datos en %s · clave %s", HOST, PORT, DATA_DIR, "ACTIVA" if CONTROL_KEY else "sin clave")
     srv.serve_forever()
     for r in list(REC.values()): r.halt()
@@ -534,3 +538,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+                  
