@@ -1,0 +1,6 @@
+# live.py — no necesita paquetes de pip: solo usa la librería estándar de Python 3 (3.8 o más nuevo).
+# "pip install -r requirements.txt" no instala nada y no da error.
+#
+# Fuera de pip (programa del sistema, tiene que estar en el PATH):
+#   ffmpeg   → para 360, 480, 1080 y auto.m3u8 (Ubuntu/Debian: sudo apt install ffmpeg)
+#   Sin ffmpeg funciona igual, pero 360, 480 y 1080 entregan el original.
